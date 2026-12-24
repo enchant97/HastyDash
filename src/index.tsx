@@ -2,15 +2,18 @@ import { Hono } from 'hono'
 import DashPage from '@/views/DashPage'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { trimTrailingSlash } from 'hono/trailing-slash'
+import { serveStatic } from '@hono/bun'
 
 const app = new Hono({ strict: true })
 
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
+app.use('/public/*', serveStatic({ root: './' }))
 
 app.get('/dash/*', jsxRenderer(({ children }) => {
   return (
     <html>
       <head>
+        <link href="/public/style.css" rel="stylesheet" />
       </head>
       <body>{children}</body>
     </html>
