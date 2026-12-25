@@ -1,0 +1,44 @@
+import path from 'node:path'
+import { AppConfig, DashboardConfig, PluginManifest } from './types'
+import { LoadedPlugin } from './plugin'
+
+export async function loadAppConfig(rootPath: string) {
+  if (!path.isAbsolute(rootPath)) {
+    throw new Error("rootPath must be absolute")
+  }
+  const configFile = Bun.file(path.join(rootPath, "config.toml"))
+  if (!await configFile.exists()) {
+    throw new Error("app config does not exist")
+  }
+  const configData = Bun.TOML.parse(await configFile.text())
+  const appConfig = AppConfig.parse(configData)
+  return appConfig
+}
+
+export async function loadDashboardConfig(rootPath: string, username: string) {
+  if (!path.isAbsolute(rootPath)) {
+    throw new Error("rootPath must be absolute")
+  }
+  const dashboardPath = path.join(rootPath, "dashboards", `${username}.toml`)
+  const dashboardFile = Bun.file(dashboardPath)
+  if (!await dashboardFile.exists()) {
+    throw new Error(`dashboard does not exist for '${username}'`)
+  }
+  const dashboardData = Bun.TOML.parse(await dashboardFile.text())
+  const dashboardConfig = DashboardConfig.parse(dashboardData)
+  return dashboardConfig
+}
+
+export async function loadPlugin(rootPath: string, name: string) {
+  if (!path.isAbsolute(rootPath)) {
+    throw new Error("rootPath must be absolute")
+  }
+  const pluginPath = path.join(rootPath, "plugins", name)
+  const manifestFile = Bun.file(path.join(pluginPath, "manifest.toml"))
+  if (!await manifestFile.exists()) {
+    throw new Error(`plugin manifest does not exist for '${name}'`)
+  }
+  const manifestData = Bun.TOML.parse(await manifestFile.text())
+  const manifest = PluginManifest.parse(manifestData)
+  return new LoadedPlugin(pluginPath, manifest)
+}

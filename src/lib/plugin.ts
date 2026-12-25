@@ -37,25 +37,3 @@ export class LoadedPlugin {
     return Array.from(this.manifest.widgets)
   }
 }
-
-export class PluginLoader {
-  private rootPath: string
-
-  constructor(rootPath: string) {
-    if (!path.isAbsolute(rootPath)) {
-      throw new Error("rootPath must be absolute")
-    }
-    this.rootPath = rootPath
-  }
-
-  async loadPlugin(name: string) {
-    const pluginPath = path.join(this.rootPath, name)
-    const manifestFile = Bun.file(path.join(pluginPath, "manifest.toml"))
-    if (!await manifestFile.exists()) {
-      throw new Error(`plugin manifest does not exist for '${name}'`)
-    }
-    const manifestData = Bun.TOML.parse(await manifestFile.text())
-    const manifest = PluginManifest.parse(manifestData)
-    return new LoadedPlugin(pluginPath, manifest)
-  }
-}
