@@ -6,7 +6,8 @@ import { contextStorage } from 'hono/context-storage'
 import { appData, loadAppData } from '@/lib/data'
 import DashPage from '@/views/DashPage'
 import SetupNeededPage from '@/views/SetupNeeded'
-import Icon from '@/components/Icon'
+import SiteHeader from './components/SiteHeader'
+import SiteFooter from './components/SiteFooter'
 
 loadAppData()
 
@@ -24,22 +25,11 @@ app.get('/dash/*', jsxRenderer(({ children }) => {
         <link href="/public/style.css" rel="stylesheet" />
       </head>
       <body>
-        <header class="siteHeader box box-1">
-          <span class="fs-xl">{appTitle}</span>
-          <nav class="siteNav">
-            <ul class="no-base">
-              <li><a class="btn btn-square btn-lg" href="/dash/1" title="Home"><Icon name='home' /></a></li>
-            </ul>
-          </nav>
-        </header>
+        <SiteHeader appTitle={appTitle} />
         <main>
           {children}
         </main>
-        <footer class="box box-1">
-          <span class="fs-sm">
-            Powered By <a href="https://github.com/enchant97/HastyDash" target="_blank">Hasty Dash</a>
-          </span>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   )
