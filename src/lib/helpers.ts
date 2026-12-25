@@ -29,11 +29,11 @@ export async function loadDashboardConfig(rootPath: string, username: string) {
   return dashboardConfig
 }
 
-export async function loadPlugin(rootPath: string, name: string) {
-  if (!path.isAbsolute(rootPath)) {
+export async function loadPlugin(pluginsPath: string, name: string) {
+  if (!path.isAbsolute(pluginsPath)) {
     throw new Error("rootPath must be absolute")
   }
-  const pluginPath = path.join(rootPath, "plugins", name)
+  const pluginPath = path.join(pluginsPath, name)
   const manifestFile = Bun.file(path.join(pluginPath, "manifest.toml"))
   if (!await manifestFile.exists()) {
     throw new Error(`plugin manifest does not exist for '${name}'`)
