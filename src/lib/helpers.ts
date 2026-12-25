@@ -1,6 +1,13 @@
 import path from 'node:path'
-import { AppConfig, DashboardConfig, PluginManifest } from './types'
+import { AppConfig, AppEnv, DashboardConfig, PluginManifest } from './types'
 import { LoadedPlugin } from './plugin'
+
+export function loadAppEnv() {
+  return AppEnv.parse({
+    dataPath: Bun.env.DATA_PATH,
+    pluginsPath: Bun.env.PLUGINS_PATH,
+  })
+}
 
 export async function loadAppConfig(rootPath: string) {
   if (!path.isAbsolute(rootPath)) {
