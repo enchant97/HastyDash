@@ -3,9 +3,12 @@ import DashPage from '@/views/DashPage'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { trimTrailingSlash } from 'hono/trailing-slash'
 import { serveStatic } from '@hono/bun'
+import { AppContext } from './lib/context'
+import { contextStorage } from 'hono/context-storage'
 
-const app = new Hono({ strict: true })
+const app = new Hono<AppContext>({ strict: true })
 
+app.use(contextStorage())
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
 app.use('/public/*', serveStatic({ root: './' }))
 
