@@ -1,1 +1,32 @@
 @import '/public/dovetailcss.css';
+
+@layer base {
+  body {
+    padding: var(--spacing-md);
+    margin: auto;
+    max-width: 1200px;
+
+    header {
+      margin-bottom: var(--spacing-md);
+    }
+
+    footer {
+      margin-top: var(--spacing-xl);
+    }
+  }
+}
+
+@layer components {
+  .siteHeader {
+    display: flex;
+    align-items: center;
+  }
+
+  .siteNav {
+    margin-left: auto;
+
+    ul {
+      display: flex;
+    }
+  }
+}
