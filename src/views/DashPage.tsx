@@ -1,8 +1,10 @@
 import type { FC } from 'hono/jsx'
 
-const DashPage: FC = () => {
+const DashPage: FC<{
+  title: string,
+}> = (props) => {
   return (<>
-    <title>Home - Hasty Dash</title>
+    <title>Home - {props.title}</title>
     <h1>Hello!</h1>
   </>)
 }

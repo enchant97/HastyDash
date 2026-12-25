@@ -29,13 +29,13 @@ export type AppConfig = z.infer<typeof AppConfig>
 export const DashboardConfig = z.object({
   pages: z.array(z.object({
     title: z.string(),
-    container: z.object({
+    containers: z.array(z.object({
       placement: z.enum(["horizontal", "vertical"]),
       widgets: z.array(z.object({
         name: z.string(),
         data: z.looseObject({}),
-      })),
-    })
+      })).default([]),
+    })).default([])
   })),
 })
 export type DashboardConfig = z.infer<typeof DashboardConfig>

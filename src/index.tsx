@@ -1,10 +1,11 @@
 import { Hono } from 'hono'
-import DashPage from '@/views/DashPage'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { trimTrailingSlash } from 'hono/trailing-slash'
 import { serveStatic } from '@hono/bun'
 import { contextStorage } from 'hono/context-storage'
-import { loadAppData } from './lib/data'
+import { appData, loadAppData } from '@/lib/data'
+import DashPage from '@/views/DashPage'
+import SetupNeededPage from '@/views/SetupNeeded'
 
 loadAppData()
 
@@ -26,11 +27,31 @@ app.get('/dash/*', jsxRenderer(({ children }) => {
 }))
 
 app.get('/', (c) => {
-  return c.redirect('/dash')
+  return c.redirect('/dash/1')
 })
 
 app.get('/dash', (c) => {
-  return c.render(<DashPage />)
+  return c.redirect('/dash/1')
+})
+
+app.get('/dash/:page', (c) => {
+  // TODO need better validation
+  const pageNumber = Number.parseInt(c.req.param('page') ?? "1", 10)
+  if (pageNumber <= 0 || Number.isNaN(pageNumber)) {
+    return c.redirect('/dash/1')
+  }
+  const pageIndex = pageNumber - 1;
+  const dashboard = appData.dashboards.get("public") ?? { pages: [] }
+  const dashboardPage = dashboard.pages.at(pageIndex)
+  const appTitle = appData.appConfig.title
+
+  if (!dashboardPage && pageIndex == 0) {
+    return c.render(<SetupNeededPage title={appTitle} />)
+  } else if (!dashboardPage) {
+    return c.redirect('/dash/1')
+  }
+
+  return c.render(<DashPage title={appTitle} />)
 })
 
 export default app
