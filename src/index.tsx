@@ -60,7 +60,11 @@ app.get('/dash/:page', (c) => {
     return c.redirect('/dash/1')
   }
 
-  return c.render(<DashPage title={appTitle} />)
+  return c.render(<DashPage
+    title={appTitle}
+    dashboard={dashboard}
+    pageIndex={pageIndex}
+  />)
 })
 
 export default app

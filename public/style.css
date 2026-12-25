@@ -27,6 +27,34 @@
 
     ul {
       display: flex;
+      gap: var(--spacing-sm);
     }
+  }
+
+  .pageNav {
+    margin-bottom: var(--spacing-md);
+
+    ol {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+  }
+
+  .container-horizontal,
+  .container-vertical {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+
+  .containers {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .container-horizontal {
+    flex-direction: row;
+  }
+
+  .container-vertical {
+    flex-direction: column;
   }
 }
