@@ -32,7 +32,8 @@ export const DashboardConfig = z.object({
     containers: z.array(z.object({
       placement: z.enum(["horizontal", "vertical"]),
       widgets: z.array(z.object({
-        name: z.string(),
+        pluginName: z.string(),
+        widgetName: z.string(),
         data: z.looseObject({}).optional(),
       })).default([]),
     })).default([])

@@ -1,3 +1,4 @@
+import Widget from '@/components/Widget'
 import { DashboardConfig } from '@/lib/types'
 import type { FC } from 'hono/jsx'
 
@@ -22,7 +23,11 @@ const DashPage: FC<{
       {currentPage.containers.map((container) => (
         <div class={["box box-1 box-sm", container.placement === "horizontal" ? "container-horizontal" : "container-vertical"].join(" ")}>
           {container.widgets.map((widget) => (
-            <div data-widget={widget.name}>{widget.name}</div>
+            <Widget
+              pluginName={widget.pluginName}
+              widgetName={widget.widgetName}
+              data={widget.data}
+            />
           ))}
         </div>
       ))}
