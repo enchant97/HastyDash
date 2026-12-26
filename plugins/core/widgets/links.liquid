@@ -1,0 +1,5 @@
+<div class="box box-2">
+    {% for link in data.links %}
+    <a class="btn btn-lg" href={{ link.href }} target="_blank" rel="noopener noreferrer">{{ link.name }}</a>
+    {% endfor %}
+</div>
