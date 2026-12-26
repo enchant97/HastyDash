@@ -42,4 +42,8 @@ export class LoadedPlugin {
   getWidgetEngine() {
     return this.widgetEngine
   }
+
+  getStyles() {
+    return Array.from(this.manifest.styles)
+  }
 }

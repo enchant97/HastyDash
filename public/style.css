@@ -1,5 +1,7 @@
 @import '/public/dovetailcss.css';
 
+@layer plugins;
+
 @layer base {
   body {
     padding: var(--spacing-md);

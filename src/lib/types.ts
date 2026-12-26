@@ -10,6 +10,7 @@ export type AppEnv = z.infer<typeof AppEnv>
 export const PluginManifest = z.object({
   name: z.string(),
   widgets: z.array(z.string()),
+  styles: z.array(z.string()).default([]),
 }).brand<"PluginManifest">()
 export type PluginManifest = z.infer<typeof PluginManifest>
 

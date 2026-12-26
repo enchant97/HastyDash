@@ -1,0 +1,15 @@
+@layer plugins {
+  .p-core--links {
+    display: grid;
+    grid-template-columns: repeat(3, 32%);
+    justify-content: center;
+    gap: var(--spacing-md);
+
+    a {
+      height: auto;
+      font-size: var(--font-size-lg);
+      padding: var(--spacing-2xl);
+      border-color: var(--btn-border-color);
+    }
+  }
+}

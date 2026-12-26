@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { Hono } from 'hono'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { trimTrailingSlash } from 'hono/trailing-slash'
@@ -6,8 +7,9 @@ import { contextStorage } from 'hono/context-storage'
 import { appData, loadAppData } from '@/lib/data'
 import DashPage from '@/views/DashPage'
 import SetupNeededPage from '@/views/SetupNeeded'
-import SiteHeader from './components/SiteHeader'
-import SiteFooter from './components/SiteFooter'
+import SiteHeader from '@/components/SiteHeader'
+import SiteFooter from '@/components/SiteFooter'
+import PluginHead from '@/components/PluginHead'
 
 await loadAppData()
 
@@ -17,12 +19,26 @@ app.use(contextStorage())
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
 app.use('/public/*', serveStatic({ root: './' }))
 
+// serve plugin static asset paths
+for (const [_, plugin] of appData.plugins) {
+  const prefix = `/public/${plugin.getPluginName()}`
+  app.use(
+    `${prefix}/*`,
+    serveStatic({
+      root: path.join(plugin.getRootPath(), "public"),
+      rewriteRequestPath: (p) => p.slice(prefix.length),
+    }),
+  )
+}
+
 app.get('/dash/*', jsxRenderer(({ children }) => {
   const appTitle = appData.appConfig.title
+  const plugins = Array.from(appData.plugins.values())
   return (
     <html>
       <head>
         <link href="/public/style.css" rel="stylesheet" />
+        <PluginHead plugins={plugins} />
       </head>
       <body>
         <SiteHeader appTitle={appTitle} />
