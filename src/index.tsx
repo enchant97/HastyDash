@@ -9,7 +9,7 @@ import SetupNeededPage from '@/views/SetupNeeded'
 import SiteHeader from './components/SiteHeader'
 import SiteFooter from './components/SiteFooter'
 
-loadAppData()
+await loadAppData()
 
 const app = new Hono({ strict: true })
 
