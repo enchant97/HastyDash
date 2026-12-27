@@ -6,6 +6,7 @@
   },
   "dependencies": {
     "@hono/bun": "^1.0.3",
+    "@hono/session": "^0.2.5",
     "feather-icons": "^4.29.2",
     "hono": "^5.0.0",
     "liquidjs": "^10.31.1",

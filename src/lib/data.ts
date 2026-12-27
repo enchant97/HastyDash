@@ -1,12 +1,13 @@
-import { loadAppConfig, loadAppEnv, loadDashboardConfig, loadPlugin } from "./helpers";
+import { loadAppConfig, loadAppEnv, loadAuthConfig, loadDashboardConfig, loadPlugin } from "./helpers";
 import { LoadedPlugin } from "./plugin";
-import { AppConfig, AppEnv, DashboardConfig } from "./types";
+import { AppConfig, AppEnv, AuthConfig, DashboardConfig } from "./types";
 
 export var appData: AppData
 
 export interface AppData {
   appEnv: AppEnv,
   appConfig: AppConfig,
+  authConfig: AuthConfig,
   dashboards: Map<string, DashboardConfig>,
   plugins: Map<string, LoadedPlugin>,
 }
@@ -27,6 +28,7 @@ export async function loadAppData() {
       console.log(`loaded dashboard for '${dashboardConfig.username}'`);
     }
   }
+  const authConfig = await loadAuthConfig(appEnv.dataPath)
   const plugins = new Map()
   for (const pluginConfig of appConfig.plugins) {
     if (pluginConfig.enable) {
@@ -42,6 +44,7 @@ export async function loadAppData() {
   appData = {
     appEnv,
     appConfig,
+    authConfig,
     dashboards,
     plugins,
   }

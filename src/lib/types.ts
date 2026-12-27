@@ -1,5 +1,5 @@
 import path from 'node:path'
-import * as z from 'zod'
+import z from 'zod'
 
 export const AppEnv = z.object({
   dataPath: z.string().default(process.cwd),
@@ -14,10 +14,35 @@ export const PluginManifest = z.object({
 }).brand<"PluginManifest">()
 export type PluginManifest = z.infer<typeof PluginManifest>
 
+export const Username = z.string()
+export const UserId = z.hex().min(8)
+
 export const AppConfig = z.object({
   title: z.string().default("Hasty Dash"),
+  users: z.map(Username.refine((v) => v !== "public", {
+    error: "cannot create user with public username",
+  }),
+    z.object({
+      id: UserId,
+      enable: z.boolean().default(false),
+    })).superRefine((users, ctx) => {
+      // ensure ids are unique
+      const seen = new Map<z.infer<typeof UserId>, z.infer<typeof Username>>();
+      for (const [username, { id }] of users) {
+        const other = seen.get(id);
+        if (other !== undefined) {
+          ctx.addIssue({
+            code: "custom",
+            message: `user id ${id} is already used by "${other}"`,
+            path: [username, "id"],
+          });
+        } else {
+          seen.set(id, username);
+        }
+      }
+    }).default(new Map()),
   dashboards: z.array(z.object({
-    username: z.string(),
+    username: Username,
     enable: z.boolean(),
   })).default([]),
   plugins: z.array(z.object({
@@ -26,6 +51,19 @@ export const AppConfig = z.object({
   })).default([]),
 })
 export type AppConfig = z.infer<typeof AppConfig>
+
+export const AuthConfig = z.object({
+  sessionSecret: z.hex().min(32).optional(),
+  sessionDuration: z.number().min(0).default(60 * 60 * 24 * 7),
+  requireSession: z.boolean().default(false),
+  usernamePasswordAuth: z.record(z.string(), z.string()).default({}),
+}).refine((v) => !(!v.sessionSecret && (
+  v.requireSession ||
+  Object.values(v.usernamePasswordAuth).length !== 0
+)), {
+  error: "sessionSecret needs to be set to use authentication features",
+})
+export type AuthConfig = z.infer<typeof AuthConfig>
 
 export const DashboardConfig = z.object({
   pages: z.array(z.object({

@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { AppConfig, AppEnv, DashboardConfig, PluginManifest } from './types'
+import { AppConfig, AppEnv, AuthConfig, DashboardConfig, PluginManifest } from './types'
 import { LoadedPlugin } from './plugin'
 
 export function loadAppEnv() {
@@ -20,6 +20,19 @@ export async function loadAppConfig(rootPath: string) {
   const configData = Bun.TOML.parse(await configFile.text())
   const appConfig = AppConfig.parse(configData)
   return appConfig
+}
+
+export async function loadAuthConfig(rootPath: string) {
+  if (!path.isAbsolute(rootPath)) {
+    throw new Error("rootPath must be absolute")
+  }
+  const authFile = Bun.file(path.join(rootPath, "auth.toml"))
+  if (!await authFile.exists()) {
+    return AuthConfig.parse({})
+  }
+  const authData = Bun.TOML.parse(await authFile.text())
+  const authConfig = AuthConfig.parse(authData)
+  return authConfig
 }
 
 export async function loadDashboardConfig(rootPath: string, username: string) {
