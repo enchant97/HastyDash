@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { PluginManifest } from './types'
 import { Liquid } from 'liquidjs'
+import z from 'zod'
 
 function createWidgetTemplateEngine(rootPath: string) {
   const templateRoot = path.join(rootPath, "widgets")
@@ -17,14 +18,20 @@ export class LoadedPlugin {
   private rootPath: string
   private manifest: PluginManifest
   private widgetEngine: Liquid
+  private widgetSchemas: Map<string, z.ZodType>
 
-  constructor(rootPath: string, manifest: PluginManifest) {
+  constructor(
+    rootPath: string,
+    manifest: PluginManifest,
+    widgetSchemas: Map<string, z.ZodType>,
+  ) {
     if (!path.isAbsolute(rootPath)) {
       throw new Error("rootPath must be absolute")
     }
     this.rootPath = rootPath
     this.manifest = manifest
     this.widgetEngine = createWidgetTemplateEngine(rootPath)
+    this.widgetSchemas = widgetSchemas
   }
 
   getRootPath() {
@@ -41,6 +48,10 @@ export class LoadedPlugin {
 
   getWidgetEngine() {
     return this.widgetEngine
+  }
+
+  getWidgetSchema(widgetName: string) {
+    return this.widgetSchemas.get(widgetName)
   }
 
   getStyles() {

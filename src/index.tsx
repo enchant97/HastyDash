@@ -32,7 +32,6 @@ app.use(useSession<SessionData>({
     })
   },
 }))
-
 app.use(csrf({ origin: appData.appConfig.publicUrl }))
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
 app.use('/public/*', serveStatic({ root: './' }))

@@ -1,6 +1,16 @@
 import path from 'node:path'
 import { AppConfig, AppEnv, AuthConfig, DashboardConfig, PluginManifest } from './types'
 import { LoadedPlugin } from './plugin'
+import z from 'zod'
+
+async function createZodWidgetSchema(pluginPath: string, widgetName: string) {
+  const schemaPath = path.join(pluginPath, "widgets", `${widgetName}.schema.json`)
+  const schemaFile = Bun.file(schemaPath)
+  if (!await schemaFile.exists()) {
+    return z.looseObject({})
+  }
+  return z.fromJSONSchema(JSON.parse(await schemaFile.text()))
+}
 
 export function loadAppEnv() {
   return AppEnv.parse({
@@ -60,5 +70,12 @@ export async function loadPlugin(pluginsPath: string, name: string) {
   }
   const manifestData = Bun.TOML.parse(await manifestFile.text())
   const manifest = PluginManifest.parse(manifestData)
-  return new LoadedPlugin(pluginPath, manifest)
+
+  const widgetSchemas = new Map()
+  for (const widgetName of manifest.widgets) {
+    const schema = await createZodWidgetSchema(pluginPath, widgetName)
+    widgetSchemas.set(widgetName, schema)
+  }
+
+  return new LoadedPlugin(pluginPath, manifest, widgetSchemas)
 }
