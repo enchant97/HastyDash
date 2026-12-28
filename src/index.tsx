@@ -39,7 +39,7 @@ app.use('/public/*', serveStatic({ root: './' }))
 
 // serve plugin static asset paths
 for (const [_, plugin] of appData.plugins) {
-  const prefix = `/public/${plugin.getPluginName()}`
+  const prefix = `/public/plugins/${plugin.getPluginName()}`
   app.use(
     `${prefix}/*`,
     serveStatic({
