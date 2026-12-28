@@ -19,13 +19,16 @@ export const UserId = z.hex().min(8)
 
 export const AppConfig = z.object({
   title: z.string().default("Hasty Dash"),
-  users: z.map(Username.refine((v) => v !== "public", {
+  publicUrl: z.url(),
+  users: z.record(Username.refine((v) => v !== "public", {
     error: "cannot create user with public username",
   }),
     z.object({
       id: UserId,
       enable: z.boolean().default(false),
-    })).superRefine((users, ctx) => {
+    })).transform((users) => new Map(
+      Object.entries(users),
+    )).superRefine((users, ctx) => {
       // ensure ids are unique
       const seen = new Map<z.infer<typeof UserId>, z.infer<typeof Username>>();
       for (const [username, { id }] of users) {
@@ -56,10 +59,12 @@ export const AuthConfig = z.object({
   sessionSecret: z.hex().min(32).optional(),
   sessionDuration: z.number().min(0).default(60 * 60 * 24 * 7),
   requireSession: z.boolean().default(false),
-  usernamePasswordAuth: z.record(z.string(), z.string()).default({}),
+  usernamePasswordAuth: z.record(Username, z.string()).transform((users) => new Map(
+    Object.entries(users)
+  )).default(new Map()),
 }).refine((v) => !(!v.sessionSecret && (
   v.requireSession ||
-  Object.values(v.usernamePasswordAuth).length !== 0
+  v.usernamePasswordAuth.size !== 0
 )), {
   error: "sessionSecret needs to be set to use authentication features",
 })

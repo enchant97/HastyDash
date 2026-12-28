@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 import { Hono } from 'hono'
 import { trimTrailingSlash } from 'hono/trailing-slash'
 import { serveStatic } from '@hono/bun'
-import { clearSession, getSessionData, SessionData } from '@/lib/auth'
+import { clearSession, getSessionData, newSession, SessionData } from '@/lib/auth'
 import { appData, loadAppData } from '@/lib/data'
 import DashPage from '@/views/DashPage'
 import SetupNeededPage from '@/views/SetupNeeded'
@@ -13,6 +13,9 @@ import PluginHead from '@/components/PluginHead'
 import { SessionEnv, useSession } from '@hono/session'
 import { setCookie } from 'hono/cookie'
 import LoginPage from './views/LoginPage'
+import { validator } from 'hono/validator'
+import z from 'zod'
+import { csrf } from 'hono/csrf'
 
 await loadAppData()
 
@@ -25,11 +28,12 @@ app.use(useSession<SessionData>({
     setCookie(c, name, value, {
       ...opt,
       httpOnly: true,
-      secure: false, // TODO set secure cookie, when accessed over https
+      secure: appData.appConfig.publicUrl.startsWith("https://"),
     })
   },
 }))
 
+app.use(csrf({ origin: appData.appConfig.publicUrl }))
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
 app.use('/public/*', serveStatic({ root: './' }))
 
@@ -138,12 +142,42 @@ app.get('/auth/login', (c) => {
   />)
 })
 
-app.post('/auth/login', async (c) => {
-  // TODO
-  //await newSession(c, {
-  //  username: "",
-  //  userId: "",
-  //})
+const LoginForm = z.object({
+  username: z.string(),
+  password: z.string(),
+})
+
+app.post('/auth/login', validator('form', async (value, c) => {
+  const parsed = LoginForm.safeParse(value)
+  if (!parsed.success) { return c.text('Invalid', 401) }
+  return parsed.data
+}), async (c) => {
+  const { username, password } = c.req.valid('form')
+
+  const user = appData.appConfig.users.get(username)
+
+  if (!user || !user.enable) {
+    // TODO security log here
+    return c.redirect('/auth/login')
+  }
+
+  const passwordHash = appData.authConfig.usernamePasswordAuth.get(username)
+
+  if (!passwordHash) {
+    // TODO security log here
+    return c.redirect('/auth/login')
+  }
+
+  if (!await Bun.password.verify(password, passwordHash)) {
+    // TODO security log here
+    return c.redirect('/auth/login')
+  }
+
+  await newSession(c, {
+    username,
+    userId: user.id,
+  })
+
   return c.redirect('/dash/1')
 })
 

@@ -33,6 +33,25 @@
     }
   }
 
+  .formControl {
+    legend {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .btn,
+    .input {
+      width: 100%;
+    }
+
+    margin: auto;
+    text-align: center;
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-md);
+    flex-direction: column;
+    max-width: 448px;
+  }
+
   .pageNav {
     margin-bottom: var(--spacing-md);
 
