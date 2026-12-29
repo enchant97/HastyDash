@@ -1,6 +1,6 @@
-import type { FC } from 'hono/jsx'
+import { memo, type FC } from 'hono/jsx'
 
-const SiteFooter: FC = () => {
+const InternalSiteFooter: FC = () => {
   return (
     <footer class="box box-1">
       <span class="fs-sm">
@@ -9,5 +9,7 @@ const SiteFooter: FC = () => {
     </footer>
   )
 }
+
+const SiteFooter = memo(() => <InternalSiteFooter />)
 
 export default SiteFooter
