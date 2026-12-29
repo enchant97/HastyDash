@@ -16,6 +16,7 @@ import LoginPage from './views/LoginPage'
 import { validator } from 'hono/validator'
 import z from 'zod'
 import { csrf } from 'hono/csrf'
+import { bodyLimit } from 'hono/body-limit'
 
 await loadAppData()
 
@@ -146,39 +147,44 @@ const LoginForm = z.object({
   password: z.string(),
 })
 
-app.post('/auth/login', validator('form', async (value, c) => {
-  const parsed = LoginForm.safeParse(value)
-  if (!parsed.success) { return c.text('Invalid', 401) }
-  return parsed.data
-}), async (c) => {
-  const { username, password } = c.req.valid('form')
+app.post(
+  '/auth/login',
+  bodyLimit({
+    maxSize: 2 * 1024, // 2kb
+  }),
+  validator('form', async (value, c) => {
+    const parsed = LoginForm.safeParse(value)
+    if (!parsed.success) { return c.text('Invalid', 401) }
+    return parsed.data
+  }), async (c) => {
+    const { username, password } = c.req.valid('form')
 
-  const user = appData.appConfig.users.get(username)
+    const user = appData.appConfig.users.get(username)
 
-  if (!user || !user.enable) {
-    // TODO security log here
-    return c.redirect('/auth/login')
-  }
+    if (!user || !user.enable) {
+      // TODO security log here
+      return c.redirect('/auth/login')
+    }
 
-  const passwordHash = appData.authConfig.usernamePasswordAuth.get(username)
+    const passwordHash = appData.authConfig.usernamePasswordAuth.get(username)
 
-  if (!passwordHash) {
-    // TODO security log here
-    return c.redirect('/auth/login')
-  }
+    if (!passwordHash) {
+      // TODO security log here
+      return c.redirect('/auth/login')
+    }
 
-  if (!await Bun.password.verify(password, passwordHash)) {
-    // TODO security log here
-    return c.redirect('/auth/login')
-  }
+    if (!await Bun.password.verify(password, passwordHash)) {
+      // TODO security log here
+      return c.redirect('/auth/login')
+    }
 
-  await newSession(c, {
-    username,
-    userId: user.id,
+    await newSession(c, {
+      username,
+      userId: user.id,
+    })
+
+    return c.redirect('/dash/1')
   })
-
-  return c.redirect('/dash/1')
-})
 
 app.get('/auth/logout', async (c) => {
   await clearSession(c)
