@@ -17,6 +17,7 @@ import { validator } from 'hono/validator'
 import z from 'zod'
 import { csrf } from 'hono/csrf'
 import { bodyLimit } from 'hono/body-limit'
+import { etag } from 'hono/etag'
 
 await loadAppData()
 
@@ -35,6 +36,7 @@ app.use(useSession<SessionData>({
 }))
 app.use(csrf({ origin: appData.appConfig.publicUrl }))
 app.use(trimTrailingSlash({ alwaysRedirect: true }))
+app.use('/public/*', etag())
 app.use('/public/*', serveStatic({ root: './' }))
 
 // serve plugin static asset paths
